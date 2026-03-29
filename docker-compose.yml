@@ -1,0 +1,57 @@
+version: '3.8'
+
+networks:
+  ws-network:
+    name: ws-network
+
+services:
+  redis:
+    image: redis:alpine
+    container_name: redis_cache
+    networks:
+      - ws-network
+    ports:
+      - "6379:6379"
+
+  app1:
+    build: .
+    image: websocket-app
+    container_name: app1
+    networks:
+      - ws-network
+    depends_on:
+      - redis
+
+  app2:
+    build: .
+    image: websocket-app
+    container_name: app2
+    networks:
+      - ws-network
+    depends_on:
+      - redis
+
+  app3:
+    build: .
+    image: websocket-app
+    container_name: app3
+    networks:
+      - ws-network
+    depends_on:
+      - redis
+
+  dispatcher:
+    build:
+      context: .
+      dockerfile: src/main/java/br/upe/siga/dispatcher/Dockerfile
+    container_name: dispatcher
+    ports:
+      - "12345:12345"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - ws-network
+    depends_on:
+      - app1
+      - app2
+      - app3
